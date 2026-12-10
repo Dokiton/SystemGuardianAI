@@ -1,0 +1,131 @@
+<Page x:Class="SystemGuardian.Desktop.Views.Pages.ProfilesPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      xmlns:vm="clr-namespace:SystemGuardian.Desktop.ViewModels"
+      mc:Ignorable="d"
+      d:DataContext="{d:DesignInstance Type=vm:ProfilesViewModel}"
+      Title="Авто-профили">
+
+    <Page.Resources>
+        <!-- One list editor (black or white list): items with a remove button + editable combo to add. -->
+        <DataTemplate x:Key="ListItemTemplate">
+            <DockPanel LastChildFill="True">
+                <ui:Button DockPanel.Dock="Right" Icon="{ui:SymbolIcon Dismiss16}" Padding="4" Appearance="Transparent"
+                           Command="{Binding Tag, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                           CommandParameter="{Binding}" ToolTip="Убрать" />
+                <TextBlock Text="{Binding}" VerticalAlignment="Center" />
+            </DockPanel>
+        </DataTemplate>
+    </Page.Resources>
+
+    <Grid Margin="24,16,24,24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="Авто-профили" Style="{StaticResource PageTitle}" />
+
+        <!-- Profiles table -->
+        <ui:Card Grid.Row="1" Margin="0,0,0,12">
+            <DockPanel>
+                <ui:Button DockPanel.Dock="Bottom" Content="Новый профиль" Command="{Binding NewCommand}"
+                           HorizontalAlignment="Left" Margin="0,8,0,0" Icon="{ui:SymbolIcon Add24}" />
+                <DataGrid ItemsSource="{Binding Profiles}" SelectedItem="{Binding SelectedProfile}" AutoGenerateColumns="False"
+                          IsReadOnly="True" HeadersVisibility="Column" GridLinesVisibility="None" SelectionMode="Single"
+                          Height="180">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Профиль" Binding="{Binding ProfileName}" Width="*" />
+                        <DataGridTextColumn Header="Целевой exe" Binding="{Binding TargetExecutableName}" Width="*" />
+                        <DataGridTextColumn Header="Черный список" Binding="{Binding BlacklistedProcesses.Count}" Width="150" />
+                        <DataGridTextColumn Header="Белый список" Binding="{Binding WhitelistedProcesses.Count}" Width="140" />
+                        <DataGridCheckBoxColumn Header="Фон ↓" Binding="{Binding LowerBackgroundPriority}" Width="90" />
+                        <DataGridCheckBoxColumn Header="Очистка RAM" Binding="{Binding ClearStandbyCache}" Width="140" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+        </ui:Card>
+
+        <!-- Editor -->
+        <ui:Card Grid.Row="2">
+            <StackPanel>
+                <TextBlock Text="Профиль" Style="{StaticResource SectionTitle}" />
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Margin="0,0,8,0">
+                        <TextBlock Text="Название" Style="{StaticResource Caption}" />
+                        <ui:TextBox Text="{Binding EditName, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="Например: Игры — максимум FPS" Margin="0,4,0,10" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1">
+                        <TextBlock Text="Целевой .exe" Style="{StaticResource Caption}" />
+                        <DockPanel Margin="0,4,0,10">
+                            <ui:Button DockPanel.Dock="Right" Content="Обзор…" Command="{Binding BrowseExeCommand}" Margin="8,0,0,0" />
+                            <ui:TextBox Text="{Binding EditExe, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="game.exe" />
+                        </DockPanel>
+                    </StackPanel>
+                </Grid>
+
+                <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Blacklist -->
+                    <StackPanel Margin="0,0,8,0">
+                        <TextBlock Text="Черный список — понизить приоритет" Style="{StaticResource Caption}" />
+                        <DockPanel Margin="0,4,0,4">
+                            <ui:Button DockPanel.Dock="Right" Icon="{ui:SymbolIcon Add16}" Command="{Binding AddToBlacklistCommand}" Margin="8,0,0,0" />
+                            <ComboBox IsEditable="True" ItemsSource="{Binding RunningProcessNames}"
+                                      Text="{Binding NewBlacklistItem, UpdateSourceTrigger=PropertyChanged}" />
+                        </DockPanel>
+                        <ListBox ItemsSource="{Binding EditBlacklist}" ItemTemplate="{StaticResource ListItemTemplate}"
+                                 Tag="{Binding RemoveFromBlacklistCommand}" Height="140" />
+                    </StackPanel>
+
+                    <!-- Whitelist -->
+                    <StackPanel Grid.Column="1">
+                        <TextBlock Text="Белый список — никогда не трогать" Style="{StaticResource Caption}" />
+                        <DockPanel Margin="0,4,0,4">
+                            <ui:Button DockPanel.Dock="Right" Icon="{ui:SymbolIcon Add16}" Command="{Binding AddToWhitelistCommand}" Margin="8,0,0,0" />
+                            <ComboBox IsEditable="True" ItemsSource="{Binding RunningProcessNames}"
+                                      Text="{Binding NewWhitelistItem, UpdateSourceTrigger=PropertyChanged}" />
+                        </DockPanel>
+                        <ListBox ItemsSource="{Binding EditWhitelist}" ItemTemplate="{StaticResource ListItemTemplate}"
+                                 Tag="{Binding RemoveFromWhitelistCommand}" Height="140" />
+                    </StackPanel>
+                </Grid>
+
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                    <ui:Button Content="Обновить список запущенных" Command="{Binding RefreshRunningProcessesCommand}"
+                               Appearance="Transparent" Icon="{ui:SymbolIcon ArrowSync16}" />
+                </StackPanel>
+
+                <CheckBox Content="Понижать приоритет других тяжёлых фоновых процессов (&gt;5% CPU или &gt;500 МБ RAM)"
+                          IsChecked="{Binding EditLowerBackground}" Margin="0,0,0,6" />
+                <CheckBox Content="Очищать рабочий набор памяти фоновых процессов при старте (EmptyWorkingSet)"
+                          IsChecked="{Binding EditClearCache}" Margin="0,0,0,10" />
+
+                <TextBlock TextWrapping="Wrap" Style="{StaticResource Caption}" Margin="0,0,0,12"
+                           Text="Системные процессы (System, csrss, wininit, winlogon, services, lsass, smss, svchost, dwm, explorer и сам SystemGuardian) защищены всегда — их нельзя добавить в черный список." />
+
+                <StackPanel Orientation="Horizontal">
+                    <ui:Button Content="Сохранить" Appearance="Primary" Command="{Binding SaveCommand}" Icon="{ui:SymbolIcon Save24}" />
+                    <ui:Button Content="Сгенерировать профиль с ИИ" Command="{Binding GenerateWithAiCommand}" Margin="8,0,0,0" Icon="{ui:SymbolIcon Sparkle24}" />
+                    <ui:Button Content="Удалить" Appearance="Danger" Command="{Binding DeleteCommand}" Margin="8,0,0,0" Icon="{ui:SymbolIcon Delete24}" />
+                    <ui:ProgressRing IsIndeterminate="True" Width="20" Height="20" Margin="12,0,0,0"
+                                     Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}" />
+                </StackPanel>
+                <TextBlock Text="{Binding Status}" TextWrapping="Wrap" Margin="0,12,0,0" />
+            </StackPanel>
+        </ui:Card>
+    </Grid>
+</Page>

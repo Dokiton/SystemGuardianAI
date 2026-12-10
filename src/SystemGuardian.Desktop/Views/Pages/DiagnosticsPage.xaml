@@ -1,0 +1,123 @@
+<Page x:Class="SystemGuardian.Desktop.Views.Pages.DiagnosticsPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      xmlns:vm="clr-namespace:SystemGuardian.Desktop.ViewModels"
+      xmlns:b="clr-namespace:SystemGuardian.Desktop.Behaviors"
+      mc:Ignorable="d"
+      d:DataContext="{d:DesignInstance Type=vm:DiagnosticsViewModel}"
+      Title="ИИ-Диагност">
+
+    <Grid Margin="24,16,24,24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="640" />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="5*" />
+            <ColumnDefinition Width="6*" />
+        </Grid.ColumnDefinitions>
+
+        <TextBlock Grid.ColumnSpan="2" Text="ИИ-Диагност" Style="{StaticResource PageTitle}" />
+
+        <!-- ===== Left: sessions ===== -->
+        <ui:Card Grid.Row="1" Margin="0,0,8,0" VerticalContentAlignment="Stretch" DataContext="{Binding Sessions}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="2*" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="3*" />
+                </Grid.RowDefinitions>
+
+                <DockPanel Margin="0,0,0,8">
+                    <ui:Button DockPanel.Dock="Right" Icon="{ui:SymbolIcon ArrowSync16}" Command="{Binding RefreshCommand}" ToolTip="Обновить" />
+                    <TextBlock Text="Прошедшие сессии" Style="{StaticResource SectionTitle}" Margin="0" VerticalAlignment="Center" />
+                </DockPanel>
+
+                <DataGrid Grid.Row="1" ItemsSource="{Binding Sessions}" SelectedItem="{Binding SelectedSession}" AutoGenerateColumns="False"
+                          IsReadOnly="True" HeadersVisibility="Column" GridLinesVisibility="None" SelectionMode="Single">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Приложение" Binding="{Binding AppName}" Width="*" MinWidth="120" />
+                        <DataGridTextColumn Header="Начало" Binding="{Binding StartTime, StringFormat=g}" Width="120" />
+                        <DataGridTextColumn Header="Длит." Binding="{Binding Duration, StringFormat={}{0:hh\\:mm\\:ss}}" Width="75" />
+                        <DataGridTextColumn Header="CPU°" Binding="{Binding MaxCpuTemp, StringFormat=F0}" Width="55" />
+                        <DataGridTextColumn Header="GPU°" Binding="{Binding MaxGpuTemp, StringFormat=F0}" Width="55" />
+                    </DataGrid.Columns>
+                </DataGrid>
+
+                <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,10,0,10">
+                    <ui:Button Content="Разобрать сессию" Appearance="Primary" Command="{Binding AnalyzeCommand}" Icon="{ui:SymbolIcon BrainCircuit24}" />
+                    <ui:ProgressRing IsIndeterminate="True" Width="20" Height="20" Margin="12,0,0,0"
+                                     Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}" />
+                </StackPanel>
+
+                <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock Text="{Binding DetailsText}" TextWrapping="Wrap" />
+                        <TextBox Text="{Binding AnalysisText, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap"
+                                 BorderThickness="0" Background="Transparent" Margin="0,10,0,0" />
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </ui:Card>
+
+        <!-- ===== Right: chat with tools ===== -->
+        <ui:Card Grid.Row="1" Grid.Column="1" VerticalContentAlignment="Stretch" DataContext="{Binding Chat}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <DockPanel Margin="0,0,0,8">
+                    <ui:Button DockPanel.Dock="Right" Content="Очистить" Command="{Binding ClearCommand}" Appearance="Transparent" />
+                    <StackPanel>
+                        <TextBlock Text="Чат с ассистентом" Style="{StaticResource SectionTitle}" Margin="0" />
+                        <TextBlock Text="Ассистент сам вызывает GetCurrentSystemMetrics, GetTopProcesses, GetHardwareSpecs и GetRecentSessions"
+                                   Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </DockPanel>
+
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" b:AutoScrollBehavior.IsEnabled="True">
+                    <ItemsControl ItemsSource="{Binding Messages}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:ChatEntry}">
+                                <Border CornerRadius="6" Padding="10,6" Margin="0,0,0,8">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Background" Value="{DynamicResource ControlFillColorDefaultBrush}" />
+                                            <Setter Property="HorizontalAlignment" Value="Left" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsUser}" Value="True">
+                                                    <Setter Property="Background" Value="{DynamicResource ControlFillColorSecondaryBrush}" />
+                                                    <Setter Property="HorizontalAlignment" Value="Right" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <StackPanel MaxWidth="520">
+                                        <TextBlock Text="{Binding Author}" FontWeight="SemiBold" Opacity="0.7" FontSize="12" />
+                                        <TextBox Text="{Binding Text, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap"
+                                                 BorderThickness="0" Background="Transparent" Padding="0" />
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+
+                <DockPanel Grid.Row="2" Margin="0,8,0,0">
+                    <ui:Button DockPanel.Dock="Right" Content="Стоп" Command="{Binding StopCommand}" Margin="8,0,0,0" />
+                    <ui:Button DockPanel.Dock="Right" Content="Отправить" Appearance="Primary" Command="{Binding SendCommand}"
+                               IsDefault="True" Margin="8,0,0,0" Icon="{ui:SymbolIcon Send24}" />
+                    <ui:TextBox Text="{Binding Input, UpdateSourceTrigger=PropertyChanged}"
+                                PlaceholderText="Например: что сейчас сильнее всего грузит систему?" />
+                </DockPanel>
+            </Grid>
+        </ui:Card>
+    </Grid>
+</Page>

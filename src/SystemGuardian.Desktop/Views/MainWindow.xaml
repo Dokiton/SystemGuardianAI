@@ -1,0 +1,33 @@
+<ui:FluentWindow x:Class="SystemGuardian.Desktop.Views.MainWindow"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                 xmlns:pages="clr-namespace:SystemGuardian.Desktop.Views.Pages"
+                 Title="SystemGuardian" Width="1240" Height="820" MinWidth="1000" MinHeight="680"
+                 ExtendsContentIntoTitleBar="True"
+                 WindowBackdropType="Mica"
+                 WindowCornerPreference="Round"
+                 WindowStartupLocation="CenterScreen">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <ui:TitleBar Grid.Row="0" Title="SystemGuardian" />
+
+        <ui:NavigationView x:Name="RootNavigation" Grid.Row="1"
+                           PaneDisplayMode="Left" OpenPaneLength="210"
+                           IsBackButtonVisible="Collapsed" IsPaneToggleVisible="True"
+                           FrameMargin="0">
+            <ui:NavigationView.MenuItems>
+                <ui:NavigationViewItem Content="Дашборд" TargetPageType="{x:Type pages:DashboardPage}" Icon="{ui:SymbolIcon Gauge24}" />
+                <ui:NavigationViewItem Content="Авто-профили" TargetPageType="{x:Type pages:ProfilesPage}" Icon="{ui:SymbolIcon Rocket24}" />
+                <ui:NavigationViewItem Content="ИИ-Диагност" TargetPageType="{x:Type pages:DiagnosticsPage}" Icon="{ui:SymbolIcon BrainCircuit24}" />
+            </ui:NavigationView.MenuItems>
+            <ui:NavigationView.FooterMenuItems>
+                <ui:NavigationViewItem Content="Настройки и трей" TargetPageType="{x:Type pages:SettingsPage}" Icon="{ui:SymbolIcon Settings24}" />
+            </ui:NavigationView.FooterMenuItems>
+        </ui:NavigationView>
+    </Grid>
+</ui:FluentWindow>
